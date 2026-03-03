@@ -16,6 +16,7 @@ export interface IJournalRepository {
   add(content: string, mood?: Mood): Promise<Result<IJournalEntry, JournalError>>
   getById(id: string): Promise<Result<IJournalEntry, JournalError>>
   getAll(): Promise<Result<IJournalEntry[], JournalError>>
+  getByMood(mood: Mood): Promise<Result<IJournalEntry[], JournalError>>
   add(content: string, mood?: Mood): Promise<Result<IJournalEntry, JournalError>>
   replaceById(
     id: string,

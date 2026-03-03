@@ -9,6 +9,7 @@ export interface IJournalController {
   newEntryFromForm(res: Response, content: string): Promise<void>
   showAllEntries(res: Response): Promise<void>
   showEntry(res: Response, id: string): Promise<void>
+  showEntriesByMood(res: Response, mood: string): Promise<void>
   showEditForm(res: Response, id: string): Promise<void>
   updateEntryFromForm(res: Response, id: string, content: string): Promise<void>
   replaceEntry(res: Response, id: string, content: string): Promise<void>
@@ -36,7 +37,7 @@ class JournalController implements IJournalController {
     if (error.name === 'EntryNotFound') {
       return 404
     }
-    if (error.name === 'InvalidContent' || error.name === 'ValidationError') {
+    if (error.name === 'InvalidContent' || error.name === 'ValidationError' || error.name === 'InvalidMood') {
       return 400
     }
     return 500
@@ -52,10 +53,10 @@ class JournalController implements IJournalController {
     res.render('entries/new')
   }
 
-  async newEntryFromForm(res: Response, content: string): Promise<void> {
+  async newEntryFromForm(res: Response, content: string, mood?: string): Promise<void> {
     this.logger.info('Creating entry from form')
 
-    const result = await this.service.createEntry(content)
+    const result = await this.service.createEntry(content, mood)
     if (!result.ok && this.isJournalError(result.value)) {
       const error = result.value
       if (error.name === 'InvalidContent' || error.name === 'ValidationError') {
@@ -120,6 +121,24 @@ class JournalController implements IJournalController {
 
     res.render('entries/show', { entry: result.value })
   }
+
+  async showEntriesByMood(res: Response, mood: string): Promise<void> {
+  this.logger.info(`Filtering entries by mood: ${mood}`)
+  const result = await this.service.getEntriesByMood(mood)
+  if (!result.ok && this.isJournalError(result.value)) {
+    res.status(400).render('entries/index', {
+      entries: [],
+      mood,
+      error: result.value.message,
+    })
+    return
+  }
+  if (!result.ok) {
+    res.status(500).render('entries/not-found', { message: 'Unable to filter entries' })
+    return
+  }
+  res.render('entries/index', { entries: result.value, mood, error: null })
+}
 
   async showEditForm(res: Response, id: string): Promise<void> {
     const result = await this.service.getEntry(id)
