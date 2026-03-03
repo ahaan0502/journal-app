@@ -6,7 +6,7 @@ import { JournalError } from '../lib/errors.js'
 export interface IJournalController {
   showHome(res: Response): Promise<void>
   showEntryForm(res: Response): Promise<void>
-  newEntryFromForm(res: Response, content: string): Promise<void>
+  newEntryFromForm(res: Response, content: string, mood?: string): Promise<void>
   showAllEntries(res: Response): Promise<void>
   showEntry(res: Response, id: string): Promise<void>
   showEntriesByMood(res: Response, mood: string): Promise<void>
