@@ -1,7 +1,20 @@
 <h1>Add a Journal Entry!</h1>
+<% if (locals.error) { %>
+  <p style="color: red;"><%= error %></p>
+<% } %>
 <form action="/entries/new" method="POST">
   <label for="content">Entry</label>
   <textarea id="content" name="content" rows="8" cols="60" required></textarea>
+  <br />
+  <label for="mood">Mood (optional)</label>
+  <select id="mood" name="mood">
+    <option value="">-- Select a mood --</option>
+    <option value="happy">😊 Happy</option>
+    <option value="neutral">😐 Neutral</option>
+    <option value="sad">😢 Sad</option>
+    <option value="anxious">😰 Anxious</option>
+    <option value="excited">🤩 Excited</option>
+  </select>
   <br />
   <button type="submit">Save Entry</button>
 </form>

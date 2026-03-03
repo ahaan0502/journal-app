@@ -1,5 +1,8 @@
 <h1>Journal Entry</h1>
 <p><%= entry.content %></p>
+<% if (entry.mood) { %>
+  <p><strong>Mood:</strong> <%= entry.mood %></p>
+<% } %>
 
 <p><a href="/entries/<%= entry.id %>/edit">Edit Entry</a></p>
 

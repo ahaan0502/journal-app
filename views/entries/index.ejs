@@ -1,6 +1,32 @@
 <h1>All Journal Entries</h1>
-<ul>
-  <% entries.forEach((entry) => { %>
-    <li><a href="/entries/<%= entry.id %>"><%= entry.content %></a></li>
-  <% }) %>
-</ul>
+
+<form action="/entries" method="GET">
+  <label for="mood">Filter by mood:</label>
+  <select id="mood" name="mood">
+    <option value="">-- All entries --</option>
+    <option value="happy"   <%= locals.mood === 'happy'   ? 'selected' : '' %>>😊 Happy</option>
+    <option value="neutral" <%= locals.mood === 'neutral' ? 'selected' : '' %>>😐 Neutral</option>
+    <option value="sad"     <%= locals.mood === 'sad'     ? 'selected' : '' %>>😢 Sad</option>
+    <option value="anxious" <%= locals.mood === 'anxious' ? 'selected' : '' %>>😰 Anxious</option>
+    <option value="excited" <%= locals.mood === 'excited' ? 'selected' : '' %>>🤩 Excited</option>
+  </select>
+  <button type="submit">Filter</button>
+  <% if (locals.mood) { %><a href="/entries">Clear filter</a><% } %>
+</form>
+
+<% if (locals.error) { %>
+  <p style="color: red;"><%= error %></p>
+<% } %>
+
+<% if (entries.length === 0) { %>
+  <p>No entries found<% if (locals.mood) { %> for mood "<%= mood %>"<% } %>.</p>
+<% } else { %>
+  <ul>
+    <% entries.forEach((entry) => { %>
+      <li>
+        <a href="/entries/<%= entry.id %>"><%= entry.content %></a>
+        <% if (entry.mood) { %> — <em><%= entry.mood %></em><% } %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
