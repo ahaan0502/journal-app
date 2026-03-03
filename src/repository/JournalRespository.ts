@@ -1,4 +1,4 @@
-import { IJournalEntry, createJournalEntry } from '../model/JournalEntry.js'
+import { IJournalEntry, Mood, createJournalEntry } from '../model/JournalEntry.js'
 import { Result, Ok, Err } from '../lib/result.js'
 import {
   JournalError,
@@ -6,16 +6,17 @@ import {
   ValidationError,
 } from '../lib/errors.js'
 
-/**
+/** 
  * Repository interface.
  *
  * A repository is "how we talk to storage".
  * Today it's in-memory, later it can be a database.
  */
 export interface IJournalRepository {
-  add(content: string): Promise<Result<IJournalEntry, JournalError>>
+  add(content: string, mood?: Mood): Promise<Result<IJournalEntry, JournalError>>
   getById(id: string): Promise<Result<IJournalEntry, JournalError>>
   getAll(): Promise<Result<IJournalEntry[], JournalError>>
+  add(content: string, mood?: Mood): Promise<Result<IJournalEntry, JournalError>>
   replaceById(
     id: string,
     content: string,
@@ -31,13 +32,13 @@ class JournalRepository implements IJournalRepository {
   private entries: IJournalEntry[] = []
   private nextId = 1
 
-  add(content: string): Promise<Result<IJournalEntry, JournalError>> {
+  add(content: string, mood?: Mood): Promise<Result<IJournalEntry, JournalError>> {
     if (!content) {
       return Promise.resolve(
         Err(ValidationError('Repository received empty content.')),
       )
     }
-    const entry = createJournalEntry(String(this.nextId++), content)
+    const entry = createJournalEntry(String(this.nextId++), content, mood)
     this.entries.push(entry)
     return Promise.resolve(Ok(entry))
   }
@@ -54,6 +55,11 @@ class JournalRepository implements IJournalRepository {
 
   getAll(): Promise<Result<IJournalEntry[], JournalError>> {
     return Promise.resolve(Ok(this.entries))
+  }
+
+  getByMood(mood: Mood): Promise<Result<IJournalEntry[], JournalError>> {
+    const filtered = this.entries.filter(entry => entry.mood === mood)
+    return Promise.resolve(Ok(filtered))
   }
 
   replaceById(
