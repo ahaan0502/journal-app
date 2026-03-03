@@ -64,23 +64,26 @@ export class ExpressApp implements IApp {
       asyncHandler(async (req, res) => {
         const raw = req.body.content
         const content = typeof raw === 'string' ? raw.trim() : ''
+        const mood = typeof req.body.mood === 'string' ? req.body.mood.trim() : undefined
 
         if (!content) {
-          this.logger.warn(
-            'POST /entries/new rejected: content missing or empty',
-          )
           res.status(400).send('Entry content is required.')
           return
         }
 
-        await controller.newEntryFromForm(res, content)
+        await controller.newEntryFromForm(res, content, mood)
       }),
     )
 
     this.app.get(
       '/entries',
-      asyncHandler(async (_req, res) => {
-        await controller.showAllEntries(res)
+      asyncHandler(async (req, res) => {
+        const mood = req.query.mood
+        if (typeof mood === 'string' && mood.trim() !== '') {
+          await controller.showEntriesByMood(res, mood.trim())
+        } else {
+          await controller.showAllEntries(res)
+        }
       }),
     )
 
