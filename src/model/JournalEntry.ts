@@ -1,6 +1,15 @@
+export type Mood = "happy" | "neutral" | "sad" | "anxious" | "excited";
+
+export const VALID_MOODS: Mood[] = ["happy", "neutral", "sad", "anxious", "excited"];
+
+export function isMood(value: string): value is Mood {
+  return (VALID_MOODS as string[]).includes(value);
+}
+
 export interface IJournalEntry {
-  id: string;  
+  id: string;
   content: string;
+  mood?: Mood;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -8,12 +17,14 @@ export interface IJournalEntry {
 export class JournalEntry implements IJournalEntry {
   id: string;
   content: string;
+  mood?: Mood;
   createdAt: Date;
   updatedAt: Date;
 
-  constructor(id: string, content: string) {
+  constructor(id: string, content: string, mood?: Mood) {
     this.id = id;
     this.content = content;
+    this.mood = mood;
     this.createdAt = new Date();
     this.updatedAt = new Date();
   }
@@ -24,6 +35,6 @@ export class JournalEntry implements IJournalEntry {
   }
 }
 
-export function createJournalEntry(id: string, content: string): IJournalEntry {
-  return new JournalEntry(id, content);
+export function createJournalEntry(id: string, content: string, mood?: Mood): IJournalEntry {
+  return new JournalEntry(id, content, mood);
 }
